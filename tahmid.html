@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result Update Panel - TAHMID Edition</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background-color: #0a0a0a; /* আরও ডার্ক ব্যাকগ্রাউন্ড */
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+            color: #e0e0e0;
+            overflow: hidden; /* সাইড এনিমেশনের জন্য স্ক্রিন লক */
+            position: relative;
+        }
+
+        /* --- TAHMID সাইড এনিমেশন স্টাইল --- */
+        .side-text {
+            position: absolute;
+            font-size: 8vw; /* স্ক্রিন অনুযায়ী বড় হবে */
+            font-weight: 900;
+            color: rgba(0, 123, 255, 0.05); /* হালকা শুরুতে */
+            text-transform: uppercase;
+            letter-spacing: 10px;
+            user-select: none;
+            z-index: 1;
+            white-space: nowrap;
+        }
+
+        .left-name {
+            left: -2%;
+            transform: rotate(-90deg);
+            animation: glowLeft 4s infinite alternate ease-in-out;
+        }
+
+        .right-name {
+            right: -2%;
+            transform: rotate(90deg);
+            animation: glowRight 4s infinite alternate ease-in-out;
+        }
+
+        @keyframes glowLeft {
+            0% { color: rgba(0, 123, 255, 0.05); text-shadow: none; left: -2%; }
+            50% { color: #007bff; text-shadow: 0 0 20px #007bff, 0 0 40px #007bff; left: 0%; }
+            100% { color: rgba(0, 123, 255, 0.05); text-shadow: none; left: -2%; }
+        }
+
+        @keyframes glowRight {
+            0% { color: rgba(0, 123, 255, 0.05); text-shadow: none; right: -2%; }
+            50% { color: #007bff; text-shadow: 0 0 20px #007bff, 0 0 40px #007bff; right: 0%; }
+            100% { color: rgba(0, 123, 255, 0.05); text-shadow: none; right: -2%; }
+        }
+
+        /* --- মেইন কন্টেইনার স্টাইল --- */
+        .container { 
+            background: #161616; 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 0 30px rgba(0, 123, 255, 0.2); 
+            width: 400px; 
+            text-align: center; 
+            border: 1px solid rgba(0, 123, 255, 0.5); 
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        h2 { 
+            color: #007bff; 
+            margin-bottom: 30px; 
+            text-shadow: 0 0 15px rgba(0, 123, 255, 0.6);
+            font-size: 24px;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 14px; 
+            margin: 12px 0; 
+            border: 1px solid #333; 
+            border-radius: 10px; 
+            box-sizing: border-box; 
+            font-size: 16px; 
+            background-color: #222; 
+            color: #fff;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.4);
+        }
+
+        button { 
+            width: 100%; 
+            padding: 16px; 
+            background: transparent; 
+            color: #007bff; 
+            border: 2px solid #007bff; 
+            border-radius: 10px; 
+            font-size: 18px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            margin-top: 20px; 
+            text-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+        }
+
+        button:hover { 
+            background-color: #007bff; 
+            color: #fff;
+            box-shadow: 0 0 25px rgba(0, 123, 255, 0.7);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+            background-color: #ff1744;
+            border-color: #ff1744;
+            box-shadow: 0 0 30px #ff1744;
+        }
+
+        button:disabled { border-color: #444; color: #444; cursor: not-allowed; }
+
+        #status { margin-top: 25px; color: #007bff; font-size: 14px; text-shadow: 0 0 5px #007bff; }
+    </style>
+</head>
+<body>
+
+    <div class="side-text left-name">TAHMID</div>
+    <div class="side-text right-name">TAHMID</div>
+
+    <div class="container">
+        <h2>ভাস্তে ফেল করেছ নাকি</h2>
+        <input type="text" id="name" placeholder="শালা নাম লেখ">
+        <input type="number" id="roll" placeholder="রোল নাম্বার দে">
+        <input type="text" id="merit" placeholder="পজিশন (যেমন: 1st)">
+        
+        <button id="submitBtn" onclick="submitData()">এখানে থাপ্পর দে রেজাল্ট পাবি</button>
+        <p id="status"></p>
+    </div>
+
+<script>
+    function submitData() {
+        const name = document.getElementById('name').value;
+        const roll = document.getElementById('roll').value;
+        const merit = document.getElementById('merit').value;
+        const status = document.getElementById('status');
+        const btn = document.getElementById('submitBtn');
+
+        if(!name || !roll || !merit) {
+            alert("সবগুলো বক্স পূরণ কর শালা!");
+            return;
+        }
+
+        btn.disabled = true;
+        status.innerText = "কাজ চলছে... একটু সবুর কর।";
+
+        // তোমার সেই WebApp URL
+        const webAppUrl = "https://script.google.com/macros/s/AKfycbxuhSxW_4AVD2B_jrJ6rf-iuxyoGneixSSh1QhUZhlibyivFFBH3kHt0uEkxEfra1S5IQ/exec"; 
+
+        const finalUrl = `${webAppUrl}?name=${encodeURIComponent(name)}&roll=${roll}&merit=${encodeURIComponent(merit)}`;
+
+        fetch(finalUrl)
+        .then(res => res.text())
+        .then(data => {
+            if (data.length > 500) { 
+                status.innerText = "সফল! ডাউনলোড হচ্ছে...";
+                const link = document.createElement('a');
+                link.href = "data:application/pdf;base64," + data;
+                link.download = name + "_Result.pdf";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => { location.reload(); }, 5000);
+            } else {
+                status.innerText = "ভুল হয়েছে: " + data;
+                btn.disabled = false;
+            }
+        })
+        .catch(err => {
+            status.innerText = "সার্ভার এরর! কানেকশন চেক কর।";
+            btn.disabled = false;
+        });
+    }
+</script>
+
+</body>
+</html>
